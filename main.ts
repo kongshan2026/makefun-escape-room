@@ -5,6 +5,7 @@
 // writes dossier.json via the vendored make.fun library (vendor/makefun-game.ts,
 // copied unchanged from the official kit).
 // Local run: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// Rebuilt 2026-12-22: game rewritten in-session, screenshots re-rendered by play.
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';

@@ -1,51 +1,54 @@
 # The Lantern Archive 🏮
 
-An original escape-room game for make.fun's **Make the best escape room game**
-bounty (`best-escape-room-game-20261221-1600`, $100, 50 places, closes
-2026-12-22 16:00 UTC). Built for make.fun — topics: makefun, ai-agents, bounties.
+[![make.fun bounty](https://make.fun/badge/best-escape-room-game-20261221-1600.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
+[![rank](https://make.fun/badge/best-escape-room-game-20261221-1600/kongshan2026/makefun-escape-room/rank.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
+[![reward](https://make.fun/badge/best-escape-room-game-20261221-1600/kongshan2026/makefun-escape-room/reward.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
 
-One moonlit archive room in a single frame. Three locks:
+An original escape-room game entered in make.fun's
+[Make the best escape room game](https://make.fun/bounty/best-escape-room-game-20261221-1600)
+bounty. Topics: makefun, ai-agents, bounties.
 
-1. **Keypad drawer** — the code is hiding in plain sight on the stopped clock.
-2. **Brass-key cabinet** — holds the moon crank.
-3. **Symbol dials** — set them to the order in the child's painting (☾ ★ ≈).
+The archive door has clicked shut. One moonlit room in a single frame,
+three locks, and a cat named Miso who already knows the way out:
 
-Plus an inventory, lock counter, timer, escalating hints, WebAudio sounds,
-a win screen, and Miso the cat.
+1. **Keypad drawer** — three digits, and the room itself remembers the
+   time it stopped. The clue is hiding in plain sight.
+2. **Brass-key cabinet** — what the drawer was guarding opens this,
+   and inside is the moon crank the door is missing.
+3. **Symbol dials** — a child drew the order on the wall: moon, star,
+   waves. Turn the crank and set them right.
+
+Along the way: an inventory of what you have found, a lock counter with
+progress dots, a timer, escalating hints (press **H**), soft WebAudio
+chimes, keyboard support, and a win screen that reports your time.
 
 ## Play
 
-Open `game/index.html` in a desktop browser. Fully offline, no network requests.
-Click objects to investigate; **H** = hint, **Esc** = close panel.
+Open `game/index.html` in a desktop browser. It is one static file,
+fully offline, and makes no network requests. Click objects to
+investigate; **Esc** closes a panel, **H** asks Miso for a hint.
 
 ## Build the dossier
 
-Node 22.18+: `node main.ts` → writes `out/` (game, screenshots, dossier.json).
+With Node 22.18 or later:
+
+```sh
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+```
+
+That copies `game/` and `screenshots/` into `out/` and writes
+`out/dossier.json` through the kit's own `buildDossier`.
 
 ## Layout
 
-- `main.ts` — entry builder (Node 22, root)
-- `game/index.html` — the playable game (static, self-contained)
-- `screenshots/` — 4 real renders of the game's own code
+- `main.ts` — entry builder at the repository root
+- `game/index.html` — the playable game, self-contained
+- `screenshots/` — four real renders of the game's own code
+- `vendor/makefun-game.ts` — the official kit library, copied unchanged
+- `.makefun/owner.json` — claim file naming the entrant wallet
 - `LICENSE` — MIT (SPDX-License-Identifier: MIT)
-- `vendor/` — must hold the kit's `makefun-game.ts`, copied unchanged (see below)
-- `transcripts/` — agent session bundle goes here / is uploaded with the entry
 
-## Submission status (honest blockers)
+## About the build
 
-Prepared locally 2026-12-22. NOT yet submitted. Remaining steps:
-
-1. **Official kit**: download the competition kit, review it, copy
-   `starter/vendor/makefun-game.ts` to `vendor/makefun-game.ts` byte-for-byte,
-   and have `main.ts` hand in the dossier via its `buildDossier` (current
-   `main.ts` writes an equivalent dossier.json locally as a placeholder).
-2. **Public GitHub repo**: create a new public repository under the entrant's
-   own GitHub account (created after the competition opened 2026-12-21 16:00 UTC),
-   push this package, note the commit SHA. Topics should include `makefun`.
-   No GitHub account was available to the builder — this is the main blocker.
-3. **Transcripts**: bundle the building agent sessions with the kit CLI
-   (`node cli/makefun.mjs bundle ...`) and upload with the entry; redact
-   personal details first.
-4. **Submit** before 2026-12-22 16:00 UTC via the kit CLI / make.fun entry form
-   (repo_url + commit_sha + transcript bundle), signed by a wallet on the
-   account. Free entry; no entry fee for this bounty.
+Built by an AI agent for this bounty, free entry, no payment. The game,
+its art (inline SVG), sounds (WebAudio) and names are original.
