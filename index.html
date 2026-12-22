@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Lantern Archive — Escape Room</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#f4ead2;font-family:Georgia,serif;overflow:hidden}
+#wrap{max-width:1280px;margin:0 auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{margin:0;font-size:30px;letter-spacing:.04em}h1 span{color:#ffc95c}
+.sub{opacity:.85;font-style:italic}
+#hud{display:flex;gap:10px;align-items:center;font-family:system-ui}
+.pill{background:#1b2440;border:1px solid #46527a;border-radius:999px;padding:6px 12px}
+button{cursor:pointer;border:1px solid #8a6a2f;background:linear-gradient(#ffe1a0,#d99a35);color:#2a1a05;border-radius:10px;padding:8px 14px;font-weight:700}
+button:hover{filter:brightness(1.08)}
+#stage{position:relative;margin-top:10px;border:3px solid #6b4d22;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px #000c;background:#16213d}
+svg{display:block;width:100%;height:auto}
+.hot{cursor:pointer}.hot:hover .glow{opacity:.55}.glow{opacity:0;transition:.2s}
+.tag{font:700 15px system-ui;fill:#fff;paint-order:stroke;stroke:#000a;stroke-width:4px}
+#bar{display:flex;gap:12px;margin-top:12px;align-items:stretch}
+#msg{flex:1;background:#141d36;border:1px solid #3c4a78;border-radius:14px;padding:12px 16px;min-height:64px;font-size:18px;line-height:1.35}
+#inv{width:340px;background:#141d36;border:1px solid #3c4a78;border-radius:14px;padding:10px 14px}
+#inv b{font-family:system-ui;letter-spacing:.08em;font-size:12px;color:#ffc95c}
+#items{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.item{background:#24315a;border:1px solid #7183b8;border-radius:10px;padding:7px 10px;font-family:system-ui;font-size:14px}
+.empty{opacity:.55;font-style:italic}
+.modal{position:fixed;inset:0;background:#050812b8;display:none;place-items:center;z-index:5}
+.modal.open{display:grid}
+.card{background:linear-gradient(#26345e,#141d36);border:2px solid #c9973f;border-radius:20px;padding:24px;width:min(430px,92vw);text-align:center;box-shadow:0 30px 80px #000}
+.card h2{margin:0 0 8px}.display{font:700 42px ui-monospace,monospace;letter-spacing:.35em;background:#0a0f22;border:1px inset #54669c;border-radius:12px;padding:10px;margin:14px 0;color:#8ef0c1}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pad button{font-size:22px;padding:14px}
+.dials{display:flex;justify-content:center;gap:18px;margin:18px 0}.dial{font-size:54px;width:92px;height:92px;border-radius:50%}
+#win{display:none;position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#ffe9ad,#d99a35 45%,#201304 90%);color:#2a1a05;place-items:center;text-align:center;z-index:4}
+#win.open{display:grid}#win h2{font-size:56px;margin:0}
+.lockbadge{font:700 13px system-ui;fill:#ffe1a0;paint-order:stroke;stroke:#000c;stroke-width:4px}
+@media(max-width:800px){#bar{flex-direction:column}#inv{width:auto}h1{font-size:22px}}
+</style></head><body><div id="wrap">
+<header><div><h1>🏮 The <span>Lantern Archive</span></h1><div class="sub">One room. Three locks. The clue is hiding in plain sight.</div></div>
+<div id="hud"><span class="pill">⏱ <span id="time">00:00</span></span><span class="pill">🔓 <span id="locks">0</span>/3 locks</span><button id="hintBtn">Hint</button><button id="resetBtn">Restart</button></div></header>
+
+<div id="stage">
+<svg viewBox="0 0 1280 720" role="img" aria-label="A moonlit archive room with a clock, painting, desk, cabinet and locked door">
+<defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a66"/><stop offset="1" stop-color="#17233f"/></linearGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4b24"/><stop offset="1" stop-color="#3c2210"/></linearGradient>
+<radialGradient id="lampGlow"><stop offset="0" stop-color="#ffe9ad" stop-opacity=".95"/><stop offset="1" stop-color="#ffe9ad" stop-opacity="0"/></radialGradient>
+<linearGradient id="doorG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d3a1c"/><stop offset=".5" stop-color="#8a5a2b"/><stop offset="1" stop-color="#4c2c13"/></linearGradient>
+</defs>
+<rect width="1280" height="520" fill="url(#wall)"/><rect y="520" width="1280" height="200" fill="url(#floor)"/>
+<g stroke="#2c1a0c" stroke-width="3" opacity=".5"><path d="M0 560H1280M0 610H1280M0 665H1280"/></g>
+<!-- window -->
+<g class="hot" data-act="window"><rect class="glow" x="55" y="55" width="230" height="300" rx="110" fill="#ffe9ad"/>
+<path d="M70 355V170a100 100 0 0 1 200 0v185Z" fill="#0d1b3d" stroke="#c9973f" stroke-width="10"/>
+<circle cx="215" cy="125" r="34" fill="#f7ead0"/><circle cx="200" cy="115" r="30" fill="#0d1b3d"/>
+<g fill="#fff"><circle cx="110" cy="110" r="3"/><circle cx="150" cy="180" r="2.5"/><circle cx="235" cy="220" r="3"/><circle cx="120" cy="270" r="2.5"/><circle cx="190" cy="300" r="2"/></g>
+<path d="M170 70v285M70 220h200" stroke="#c9973f" stroke-width="7"/><text class="tag" x="105" y="390">Moon window</text></g>
+<!-- clock: stopped 7:24, clue in plain sight -->
+<g class="hot" data-act="clock"><circle class="glow" cx="420" cy="150" r="105" fill="#ffe9ad"/>
+<circle cx="420" cy="150" r="88" fill="#f4ead2" stroke="#8a5a2b" stroke-width="14"/>
+<g font="700 24px Georgia" fill="#2a1a05" text-anchor="middle"><text x="420" y="88">12</text><text x="485" y="158">3</text><text x="420" y="228">6</text><text x="355" y="158">9</text></g>
+<path d="M420 150 L383 191 M420 150 L461 206" stroke="#2a1a05" stroke-width="9" stroke-linecap="round"/>
+<circle cx="420" cy="150" r="10" fill="#b3312c"/><text class="tag" x="352" y="268">Stopped clock</text></g>
+<!-- painting with dial order -->
+<g class="hot" data-act="painting"><rect class="glow" x="555" y="60" width="270" height="190" fill="#ffe9ad"/>
+<rect x="565" y="70" width="250" height="170" fill="#10264d" stroke="#c9973f" stroke-width="12"/>
+<path d="M640 105a28 28 0 1 0 18 48 34 34 0 1 1-18-48Z" fill="#ffe9ad"/>
+<path d="M720 95l8 20 21 2-16 13 5 21-18-12-18 12 5-21-16-13 21-2Z" fill="#fff3c4"/>
+<path d="M590 205q25-22 50 0t50 0 50 0 50 0" fill="none" stroke="#7fd4ff" stroke-width="9" stroke-linecap="round"/>
+<text class="tag" x="600" y="272">Painting: ☾ ★ ≈</text></g>
+<!-- bookshelf -->
+<g class="hot" data-act="books"><rect class="glow" x="855" y="70" width="150" height="330" fill="#ffe9ad"/>
+<rect x="865" y="80" width="130" height="310" fill="#4c2c13"/>
+<g><rect x="880" y="110" width="22" height="80" fill="#b3312c"/><rect x="906" y="100" width="20" height="90" fill="#2e7d6b"/><rect x="930" y="115" width="24" height="75" fill="#d99a35"/><rect x="958" y="105" width="20" height="85" fill="#54669c"/>
+<rect x="880" y="225" width="24" height="80" fill="#7a4b9e"/><rect x="908" y="215" width="20" height="90" fill="#c96a2c"/><rect x="932" y="230" width="22" height="75" fill="#3f7fbf"/><rect x="958" y="220" width="20" height="85" fill="#8a2f4b"/></g>
+<path d="M865 200h130M865 315h130" stroke="#2c1a0c" stroke-width="10"/><text class="tag" x="858" y="425">Books</text></g>
+<!-- door with dial lock -->
+<g class="hot" data-act="door"><rect class="glow" x="1040" y="55" width="205" height="475" fill="#ffe9ad"/>
+<rect x="1052" y="68" width="182" height="455" rx="14" fill="url(#doorG)" stroke="#2c1a0c" stroke-width="8"/>
+<path d="M1098 68v455M1143 68v455M1188 68v455" stroke="#2c1a0c" stroke-width="5" opacity=".6"/>
+<circle cx="1143" cy="270" r="62" fill="#2b2118" stroke="#c9973f" stroke-width="8"/>
+<text id="doorSym" x="1143" y="292" text-anchor="middle" font-size="44" fill="#ffe9ad">☀ ☀ ☀</text>
+<circle cx="1205" cy="400" r="13" fill="#ffc95c"/><text class="lockbadge" id="doorBadge" x="1072" y="555">🔒 LOCK 3 · DIALS</text></g>
+<!-- desk + keypad drawer -->
+<g class="hot" data-act="desk"><rect class="glow" x="300" y="400" width="390" height="170" fill="#ffe9ad"/>
+<rect x="315" y="430" width="360" height="28" rx="8" fill="#8a5a2b"/><rect x="340" y="458" width="310" height="82" fill="#5d3a1c"/>
+<rect x="455" y="472" width="120" height="52" rx="8" fill="#2b2118" stroke="#c9973f" stroke-width="4"/>
+<text x="515" y="507" text-anchor="middle" font="700 24px monospace" fill="#8ef0c1">▦ 1·2·3</text>
+<path d="M350 540v80M640 540v80" stroke="#3c2210" stroke-width="18"/>
+<circle cx="405" cy="405" r="85" fill="url(#lampGlow)"/><path d="M385 430l20-55 20 55Z" fill="#ffc95c"/><rect x="398" y="425" width="14" height="18" fill="#2b2118"/>
+<text class="lockbadge" id="deskBadge" x="478" y="425">🔒 LOCK 1 · KEYPAD DRAWER</text></g>
+<!-- cabinet -->
+<g class="hot" data-act="cabinet"><rect class="glow" x="720" y="330" width="190" height="250" fill="#ffe9ad"/>
+<rect x="732" y="345" width="166" height="225" rx="10" fill="#3f5a52" stroke="#20332e" stroke-width="8"/>
+<path d="M815 345v225" stroke="#20332e" stroke-width="7"/><circle cx="798" cy="460" r="10" fill="#ffc95c"/><circle cx="832" cy="460" r="10" fill="#ffc95c"/>
+<rect x="782" y="390" width="66" height="34" rx="8" fill="#2b2118"/><text x="815" y="415" text-anchor="middle" font-size="24">🗝</text>
+<text class="lockbadge" id="cabBadge" x="725" y="600">🔒 LOCK 2 · CABINET</text></g>
+<!-- rug / cat -->
+<g class="hot" data-act="rug"><ellipse cx="560" cy="650" rx="300" ry="48" fill="#7a2f3d"/><ellipse cx="560" cy="650" rx="245" ry="34" fill="none" stroke="#ffc95c" stroke-width="5" stroke-dasharray="14 10"/>
+<text x="150" y="655" font-size="46">🐈‍⬛</text><text class="tag" x="205" y="650">Miso the cat</text></g>
+</svg>
+<div id="win"><div><div style="font-size:90px">🏮</div><h2>You escaped!</h2><p id="winText"></p><button onclick="location.reload()">Play again</button></div></div>
+</div>
+
+<div id="bar"><div id="msg">The archive door clicked shut behind you. Miso watches. <b>Click objects to investigate</b> — the clock, painting, desk, cabinet and door. Press <b>H</b> for a hint.</div>
+<div id="inv"><b>🎒 INVENTORY</b><div id="items"><span class="empty">Nothing yet — search the room.</span></div></div></div>
+</div>
+
+<div class="modal" id="keypad"><div class="card"><h2>▦ Keypad drawer</h2><p>Three digits. Something in this room stopped at the right moment…</p>
+<div class="display" id="kdisp">_ _ _</div><div class="pad" id="pad"></div>
+<p><button id="kclose">Step back</button></p></div></div>
+
+<div class="modal" id="dials"><div class="card"><h2>☾ Symbol dials</h2><p>Turn each dial. The painting remembers the order.</p>
+<div class="dials"><button class="dial" data-d="0">☀</button><button class="dial" data-d="1">☀</button><button class="dial" data-d="2">☀</button></div>
+<p><button id="dtry">Try the door</button> <button id="dclose">Step back</button></p></div></div>
+
+<script>
+const $=s=>document.querySelector(s), msg=t=>$('#msg').innerHTML=t;
+let S={key:false,crank:false,drawer:false,cabinet:false,door:false,code:'',dial:[0,0,0],hints:0,start:Date.now()};
+const SYM=['☀','☾','★','≈','♣'];
+let AC;function beep(f=660,d=.12,type='sine'){try{AC??=new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function render(){const items=[];if(S.key)items.push('🗝 Brass key');if(S.crank)items.push('⚙️ Moon crank');if(S.drawer&&!S.key)items.push('📄 Torn note');
+$('#items').innerHTML=items.length?items.map(i=>`<span class="item">${i}</span>`).join(''):'<span class="empty">Nothing yet — search the room.</span>';
+$('#locks').textContent=[S.drawer,S.cabinet,S.door].filter(Boolean).length;
+$('#deskBadge').textContent=S.drawer?'🔓 LOCK 1 OPEN':'🔒 LOCK 1 · KEYPAD DRAWER';
+$('#cabBadge').textContent=S.cabinet?'🔓 LOCK 2 OPEN':'🔒 LOCK 2 · CABINET';
+$('#doorBadge').textContent=S.door?'🔓 LOCK 3 OPEN':'🔒 LOCK 3 · DIALS';
+$('#doorSym').textContent=S.dial.map(i=>SYM[i]).join(' ');}
+setInterval(()=>{const s=Math.floor((Date.now()-S.start)/1000);$('#time').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500);
+const acts={
+window:()=>msg('Moonlight, rooftops, and a very locked archive. No way down — the <b>door</b> is the way out.'),
+clock:()=>{beep(440);msg('The clock stopped at <b>7:24</b>. Its second hand trembles, pointing at the desk. A clue, hiding in plain sight.')},
+painting:()=>msg('A child’s painting, framed in gold: <b>☾ moon, then ★ star, then ≈ waves</b>. Someone wanted this order remembered.'),
+books:()=>msg('Dusty atlases. One spine is scratched: <i>“Time opens what hands cannot.”</i>'),
+rug:()=>{beep(880,.2);msg('Miso purrs and kneads the rug. Under her paw: three stitched symbols — but she won’t move. The <b>painting</b> shows them clearer.')},
+desk:()=>{if(S.drawer){msg('The drawer is open and empty now. Miso approves.')}else{$('#keypad').classList.add('open')}},
+cabinet:()=>{if(S.cabinet){msg('The cabinet stands open, smelling of cedar and rain.')}
+ else if(S.key){S.cabinet=true;S.crank=true;beep(520);setTimeout(()=>beep(780),120);msg('🗝 The <b>brass key</b> turns! Inside: a <b>⚙️ moon crank</b> and a note — <i>“Crank the dials to what the painting shows.”</i> <b>Lock 2 open.</b>');render()}
+ else{beep(180,.15,'square');msg('Locked tight. A brass keyhole, shaped like a tiny moon. Find its <b>key</b> first.')}},
+door:()=>{if(!S.crank){beep(180,.15,'square');msg('Three symbol dials, but they won’t turn — the mechanism is missing its <b>crank</b>.')}else{$('#dials').classList.add('open')}}
+};
+document.querySelectorAll('.hot').forEach(el=>el.addEventListener('click',()=>acts[el.dataset.act]()));
+const pad=$('#pad');[1,2,3,4,5,6,7,8,9,'C',0,'⌫'].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{beep(700+k*20,.06);
+if(k==='C')S.code='';else if(k==='⌫')S.code=S.code.slice(0,-1);else if(S.code.length<3)S.code+=k;
+$('#kdisp').textContent=(S.code+'___').slice(0,3).split('').join(' ');
+if(S.code.length===3){if(S.code==='724'){S.drawer=true;S.key=true;$('#keypad').classList.remove('open');beep(620);setTimeout(()=>beep(930),130);
+msg('Click! <b>7-2-4</b> — the stopped clock’s time. Inside the drawer: a <b>🗝 brass key</b>. <b>Lock 1 open.</b>');}
+else{beep(160,.25,'square');msg('Buzz. Wrong code. Look for three digits hiding in plain sight…');S.code='';$('#kdisp').textContent='_ _ _';}render()}};pad.appendChild(b)});
+$('#kclose').onclick=()=>$('#keypad').classList.remove('open');
+document.querySelectorAll('.dial').forEach(b=>b.onclick=()=>{const i=+b.dataset.d;S.dial[i]=(S.dial[i]+1)%SYM.length;b.textContent=SYM[S.dial[i]];beep(500+S.dial[i]*90,.08);render()});
+$('#dclose').onclick=()=>$('#dials').classList.remove('open');
+$('#dtry').onclick=()=>{if(S.dial.map(i=>SYM[i]).join('')==='☾★≈'){S.door=true;$('#dials').classList.remove('open');[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*140));
+const s=Math.floor((Date.now()-S.start)/1000);$('#winText').textContent=`Out in ${Math.floor(s/60)}m ${s%60}s with ${S.hints} hint(s). Miso slips out first, naturally.`;
+$('#win').classList.add('open');msg('☾ ★ ≈ — the dials sing, the door swings wide. <b>You escaped the Lantern Archive!</b>');}
+else{beep(160,.25,'square');msg('The dials grind and refuse. The painting’s order was <b>moon, star, waves</b>.')}render()};
+const HINTS=['Look at things that stopped, shine, or were painted by a child.','The clock stopped at 7:24 — three digits for a keypad.','Use the brass key on the green cabinet.','Fit the crank, then set the door dials to ☾ ★ ≈.'];
+function hint(){msg('💡 '+HINTS[Math.min(S.hints,HINTS.length-1)]);S.hints++}
+$('#hintBtn').onclick=hint;$('#resetBtn').onclick=()=>location.reload();
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='h')hint();if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))});
+// Screenshot / demo states: ?state=keypad|mid|win
+const st=new URLSearchParams(location.search).get('state');
+if(st==='keypad'){$('#keypad').classList.add('open');S.code='72';$('#kdisp').textContent='7 2 _'}
+if(st==='mid'){S.drawer=true;S.key=true;msg('🗝 Brass key found. The green cabinet is next — <b>Lock 1 open.</b>')}
+if(st==='win'){S.drawer=S.cabinet=S.door=true;S.key=S.crank=true;S.dial=[1,2,3];$('#winText').textContent='Out in 2m 41s with 0 hints. Miso slips out first, naturally.';$('#win').classList.add('open')}
+render();
+</script></body></html>
